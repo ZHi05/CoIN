@@ -86,6 +86,8 @@ Then, you could tune these datasets in your order.
 
 We provide scripts for training MOELoRA with LLaVA in `scripts/LLaVA/Train_MOE`. Additionally, you can modify the code to train MiniGPT-V2 and Qwen-VL, following the example in lines 138-152 of `ETrain/Models/LLaVA/utils.py`.
 
+For 8xH20 servers, optimized scripts with `expert_num=8` and `lora_r=16` are provided in `scripts/LLaVA/Train_MOE_H20` (see `USAGE.md` for storage `ln -s` and output directories).
+
 ## Evaluation
 We have prepared the scripts to evaluate the trained model in `scripts/*/Eval`.
 
