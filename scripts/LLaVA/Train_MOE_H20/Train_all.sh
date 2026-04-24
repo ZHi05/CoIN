@@ -1,7 +1,7 @@
 #!/bin/bash
 set -euo pipefail
 
-echo "[CoIN][MOE-H20] Output root: ${OUTPUT_ROOT:-./checkpoints/LLaVA/CoIN_MOE_H20}"
+echo "[CoIN][MOE-H20] Output root: ${OUTPUT_ROOT:-./checkpoints/CoIN_MOE_H20}"
 echo "[CoIN][MOE-H20] Task output dirs:"
 echo "  1 ScienceQA  -> \${OUTPUT_ROOT}/ScienceQA"
 echo "  2 TextVQA    -> \${OUTPUT_ROOT}/TextVQA"

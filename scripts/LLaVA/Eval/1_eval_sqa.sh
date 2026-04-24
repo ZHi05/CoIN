@@ -1,56 +1,104 @@
 #!/bin/bash
+set -e
 
-gpu_list="${CUDA_VISIBLE_DEVICES:-0}"
-IFS=',' read -ra GPULIST <<< "$gpu_list"
-
-CHUNKS=${#GPULIST[@]}
-
-if [ ! -n "$1" ] ;then
-    STAGE='Finetune'
-else
-    STAGE=$1
+if [ "$#" -ne 4 ]; then
+  echo "Usage: bash scripts/LLaVA/Eval/1_eval_sqa.sh <STAGE> <MODEL_PATH> <CUR_TASK> <NUM_TASKS>"
+  exit 1
 fi
 
-if [ ! -n "$2" ] ;then
-    MODELPATH='./checkpoints/Instruction/Only_Pretrain_1.5/ScienceQA/llava-1.5-7b-lora'
-else
-    MODELPATH=$2
+STAGE=$1
+MODEL_PATH=$2
+CUR_TASK=$3
+NUM_TASKS=$4
+GPUS=${GPUS:-${CUDA_VISIBLE_DEVICES:-0}}
+SEED=${SEED:-42}
+RESULT_ROOT=${RESULT_ROOT:-./results/CoIN}
+export PYTHONHASHSEED=${SEED}
+export CUBLAS_WORKSPACE_CONFIG=${CUBLAS_WORKSPACE_CONFIG:-:4096:8}
+export TOKENIZERS_PARALLELISM=${TOKENIZERS_PARALLELISM:-false}
+
+RESULT_DIR=${RESULT_DIR:-${RESULT_ROOT}/ScienceQA}
+
+MODEL_BASE_ARGS=""
+if [ -z "${MODEL_BASE+x}" ]; then
+    MODEL_BASE="./models/llava_v1.5-7b"
+fi
+if [ -n "$MODEL_BASE" ]; then
+    MODEL_BASE_ARGS="--model-base $MODEL_BASE"
 fi
 
-RESULT_DIR="./results/CoIN/LLaVA/ScienceQA"
+mkdir -p "$RESULT_DIR/$STAGE"
 
-for IDX in $(seq 0 $((CHUNKS-1))); do
-    CUDA_VISIBLE_DEVICES=${GPULIST[$IDX]} python -m ETrain.Eval.LLaVA.CoIN.model_vqa_science \
-        --model-path $MODELPATH \
-        --model-base ./checkpoints/LLaVA/Vicuna/vicuna-7b-v1.5 \
-        --question-file ./playground/Instructions_Original/ScienceQA/test.json \
-        --image-folder ./cl_dataset \
-        --answers-file $RESULT_DIR/$STAGE/${CHUNKS}_${IDX}.jsonl \
-        --num-chunks $CHUNKS \
-        --chunk-idx $IDX \
-        --temperature 0 \
-        --conv-mode vicuna_v1 &
-done
+MERGE_FILE="$RESULT_DIR/$STAGE/merge.jsonl"
+ANALYSIS_FILE="$RESULT_DIR/$STAGE/output_result.jsonl"
+OLD_IFS=$IFS
+IFS=','
+set -- $GPUS
+IFS=$OLD_IFS
+CHUNKS=$#
+if [ "$CHUNKS" -lt 1 ]; then
+    echo "GPUS 参数无效: $GPUS"
+    exit 1
+fi
 
-wait
+has_chunks() {
+    set -- "$RESULT_DIR/$STAGE"/*_*.jsonl
+    [ -e "$1" ]
+}
 
-output_file=$RESULT_DIR/$STAGE/merge.jsonl
+rebuild_merge_if_needed() {
+    if has_chunks; then
+        cat "$RESULT_DIR/$STAGE"/*_*.jsonl > "$MERGE_FILE"
+    fi
+}
 
-# Clear out the output file if it exists.
-> "$output_file"
+run_analysis() {
+    python -m ETrain.Eval.LLaVA.CoIN.eval_science_qa \
+        --base-dir ./datasets/ScienceQA \
+        --result-file "$MERGE_FILE" \
+        --output-file "$RESULT_DIR/$STAGE/output.jsonl" \
+        --output-result "$ANALYSIS_FILE"
 
-# Loop through the indices and concatenate each file.
-for IDX in $(seq 0 $((CHUNKS-1))); do
-    cat $RESULT_DIR/$STAGE/${CHUNKS}_${IDX}.jsonl >> "$output_file"
-done
+    python -m ETrain.Eval.LLaVA.CoIN.create_prompt \
+        --rule ./ETrain/Eval/LLaVA/CoIN/rule.json \
+        --questions ./instructions/ScienceQA/test.json \
+        --results "$MERGE_FILE"
+}
 
-python -m ETrain.Eval.LLaVA.CoIN.eval_science_qa \
-    --base-dir ./cl_dataset/ScienceQA \
-    --result-file $output_file \
-    --output-file $RESULT_DIR/$STAGE/output.jsonl \
-    --output-result $RESULT_DIR/$STAGE/output_result.jsonl \
+run_inference() {
+    OLD_IFS=$IFS
+    IFS=','
+    set -- $GPUS
+    IFS=$OLD_IFS
+    IDX=0
+    for GPU_ID in "$@"; do
+        CUDA_VISIBLE_DEVICES="$GPU_ID" python -m ETrain.Eval.LLaVA.CoIN.model_vqa_science \
+            --model-path "$MODEL_PATH" \
+            $MODEL_BASE_ARGS \
+            --question-file ./instructions/ScienceQA/test.json \
+            --image-folder ./datasets \
+            --answers-file "$RESULT_DIR/$STAGE/${CHUNKS}_${IDX}.jsonl" \
+            --num-chunks "$CHUNKS" \
+            --chunk-idx "$IDX" \
+            --temperature 0 \
+            --conv-mode vicuna_v1 &
+        IDX=$((IDX + 1))
+    done
+    wait
+}
 
-python -m ETrain.Eval.LLaVA.CoIN.create_prompt \
-    --rule ./ETrain/Eval/LLaVA/CoIN/rule.json \
-    --questions ./playground/Instructions_Original/ScienceQA/test.json \
-    --results $output_file \
+if [ -f "$ANALYSIS_FILE" ]; then
+    echo "已存在输出: $ANALYSIS_FILE"
+    exit 0
+fi
+
+if [ -f "$MERGE_FILE" ] || has_chunks; then
+    echo "检测到已有推理输出，跳过推理，仅执行结果分析..."
+    rebuild_merge_if_needed
+    run_analysis
+    exit 0
+fi
+
+run_inference
+rebuild_merge_if_needed
+run_analysis
