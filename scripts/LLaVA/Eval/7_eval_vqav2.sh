@@ -13,6 +13,7 @@ NUM_TASKS=$4
 GPUS=${GPUS:-${CUDA_VISIBLE_DEVICES:-0}}
 SEED=${SEED:-42}
 RESULT_ROOT=${RESULT_ROOT:-./results/CoIN}
+GENERATE_PROMPTS=${GENERATE_PROMPTS:-0}
 PROCS_PER_GPU=${PROCS_PER_GPU:-1}
 PREFETCH_WORKERS=${PREFETCH_WORKERS:-16}
 PREFETCH_WINDOW=${PREFETCH_WINDOW:-64}
@@ -64,10 +65,12 @@ run_analysis() {
         --annotation-file ./instructions/VQAv2/val.json \
         --output-dir "$RESULT_DIR/$STAGE"
 
-    python -m ETrain.Eval.LLaVA.CoIN.create_prompt \
-        --rule ./ETrain/Eval/LLaVA/CoIN/rule.json \
-        --questions ./instructions/VQAv2/val.json \
-        --results "$MERGE_FILE"
+    if [ "$GENERATE_PROMPTS" = "1" ]; then
+        python -m ETrain.Eval.LLaVA.CoIN.create_prompt \
+            --rule ./ETrain/Eval/LLaVA/CoIN/rule.json \
+            --questions ./instructions/VQAv2/val.json \
+            --results "$MERGE_FILE"
+    fi
 }
 
 run_inference() {
