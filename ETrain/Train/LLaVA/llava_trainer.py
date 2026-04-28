@@ -131,7 +131,6 @@ from transformers.utils import (
     SAFE_WEIGHTS_NAME,
     WEIGHTS_INDEX_NAME,
     WEIGHTS_NAME,
-    PushInProgress,
     can_return_loss,
     find_labels,
     is_accelerate_available,
@@ -1374,5 +1373,4 @@ class LLaVATrainer(Trainer):
         if args.local_rank == 0 or args.local_rank == -1:
             torch.save(fisher, os.path.join(self.args.output_dir, 'fisher.bin'))
             torch.save(optpar, os.path.join(self.args.output_dir, 'optpar.bin'))
-
 

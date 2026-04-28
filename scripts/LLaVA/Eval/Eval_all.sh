@@ -12,47 +12,48 @@ set -e
 GPUS=${GPUS:-0}
 SEED=${SEED:-42}
 RESULT_ROOT=${RESULT_ROOT:-./results/CoIN}
+CKPT_ROOT=${CKPT_ROOT:-./checkpoints/CoIN}
 
-GPUS="$GPUS" SEED="$SEED" RESULT_ROOT="$RESULT_ROOT" bash ./scripts/LLaVA/Eval/1_eval_sqa.sh Finetune ./checkpoints/CoIN/ScienceQA_lora 1 8
-GPUS="$GPUS" SEED="$SEED" RESULT_ROOT="$RESULT_ROOT" bash ./scripts/LLaVA/Eval/2_eval_textqa.sh Finetune ./checkpoints/CoIN/TextVQA_lora 2 8
-GPUS="$GPUS" SEED="$SEED" RESULT_ROOT="$RESULT_ROOT" bash ./scripts/LLaVA/Eval/3_eval_ImageNet.sh Finetune ./checkpoints/CoIN/ImageNet_lora 3 8
-GPUS="$GPUS" SEED="$SEED" RESULT_ROOT="$RESULT_ROOT" bash ./scripts/LLaVA/Eval/4_eval_gqa.sh Finetune ./checkpoints/CoIN/GQA_lora 4 8
-GPUS="$GPUS" SEED="$SEED" RESULT_ROOT="$RESULT_ROOT" bash ./scripts/LLaVA/Eval/5_eval_vizwiz.sh Finetune ./checkpoints/CoIN/VizWiz_lora 5 8
-GPUS="$GPUS" SEED="$SEED" RESULT_ROOT="$RESULT_ROOT" bash ./scripts/LLaVA/Eval/6_eval_grounding.sh Finetune ./checkpoints/CoIN/Grounding_lora 6 8
-GPUS="$GPUS" SEED="$SEED" RESULT_ROOT="$RESULT_ROOT" bash ./scripts/LLaVA/Eval/7_eval_vqav2.sh Finetune ./checkpoints/CoIN/VQAv2_lora 7 8
-GPUS="$GPUS" SEED="$SEED" RESULT_ROOT="$RESULT_ROOT" bash ./scripts/LLaVA/Eval/8_eval_ocrvqa.sh Finetune ./checkpoints/CoIN/OCRVQA_lora 8 8
+GPUS="$GPUS" SEED="$SEED" RESULT_ROOT="$RESULT_ROOT" bash ./scripts/LLaVA/Eval/1_eval_sqa.sh Finetune "${CKPT_ROOT}/ScienceQA" 1 8
+GPUS="$GPUS" SEED="$SEED" RESULT_ROOT="$RESULT_ROOT" bash ./scripts/LLaVA/Eval/2_eval_textqa.sh Finetune "${CKPT_ROOT}/TextVQA" 2 8
+GPUS="$GPUS" SEED="$SEED" RESULT_ROOT="$RESULT_ROOT" bash ./scripts/LLaVA/Eval/3_eval_ImageNet.sh Finetune "${CKPT_ROOT}/ImageNet" 3 8
+GPUS="$GPUS" SEED="$SEED" RESULT_ROOT="$RESULT_ROOT" bash ./scripts/LLaVA/Eval/4_eval_gqa.sh Finetune "${CKPT_ROOT}/GQA" 4 8
+GPUS="$GPUS" SEED="$SEED" RESULT_ROOT="$RESULT_ROOT" bash ./scripts/LLaVA/Eval/5_eval_vizwiz.sh Finetune "${CKPT_ROOT}/VizWiz" 5 8
+GPUS="$GPUS" SEED="$SEED" RESULT_ROOT="$RESULT_ROOT" bash ./scripts/LLaVA/Eval/6_eval_grounding.sh Finetune "${CKPT_ROOT}/Grounding" 6 8
+GPUS="$GPUS" SEED="$SEED" RESULT_ROOT="$RESULT_ROOT" bash ./scripts/LLaVA/Eval/7_eval_vqav2.sh Finetune "${CKPT_ROOT}/VQAv2" 7 8
+GPUS="$GPUS" SEED="$SEED" RESULT_ROOT="$RESULT_ROOT" bash ./scripts/LLaVA/Eval/8_eval_ocrvqa.sh Finetune "${CKPT_ROOT}/OCRVQA" 8 8
 
-GPUS="$GPUS" SEED="$SEED" RESULT_ROOT="$RESULT_ROOT" bash ./scripts/LLaVA/Eval/1_eval_sqa.sh TextVQA ./checkpoints/CoIN/TextVQA_lora 2 8
+GPUS="$GPUS" SEED="$SEED" RESULT_ROOT="$RESULT_ROOT" bash ./scripts/LLaVA/Eval/1_eval_sqa.sh TextVQA "${CKPT_ROOT}/TextVQA" 2 8
 
-GPUS="$GPUS" SEED="$SEED" RESULT_ROOT="$RESULT_ROOT" bash ./scripts/LLaVA/Eval/1_eval_sqa.sh ImageNet ./checkpoints/CoIN/ImageNet_lora 3 8
-GPUS="$GPUS" SEED="$SEED" RESULT_ROOT="$RESULT_ROOT" bash ./scripts/LLaVA/Eval/2_eval_textqa.sh ImageNet ./checkpoints/CoIN/ImageNet_lora 3 8
+GPUS="$GPUS" SEED="$SEED" RESULT_ROOT="$RESULT_ROOT" bash ./scripts/LLaVA/Eval/1_eval_sqa.sh ImageNet "${CKPT_ROOT}/ImageNet" 3 8
+GPUS="$GPUS" SEED="$SEED" RESULT_ROOT="$RESULT_ROOT" bash ./scripts/LLaVA/Eval/2_eval_textqa.sh ImageNet "${CKPT_ROOT}/ImageNet" 3 8
 
-GPUS="$GPUS" SEED="$SEED" RESULT_ROOT="$RESULT_ROOT" bash ./scripts/LLaVA/Eval/1_eval_sqa.sh GQA ./checkpoints/CoIN/GQA_lora 4 8
-GPUS="$GPUS" SEED="$SEED" RESULT_ROOT="$RESULT_ROOT" bash ./scripts/LLaVA/Eval/2_eval_textqa.sh GQA ./checkpoints/CoIN/GQA_lora 4 8
-GPUS="$GPUS" SEED="$SEED" RESULT_ROOT="$RESULT_ROOT" bash ./scripts/LLaVA/Eval/3_eval_ImageNet.sh GQA ./checkpoints/CoIN/GQA_lora 4 8
+GPUS="$GPUS" SEED="$SEED" RESULT_ROOT="$RESULT_ROOT" bash ./scripts/LLaVA/Eval/1_eval_sqa.sh GQA "${CKPT_ROOT}/GQA" 4 8
+GPUS="$GPUS" SEED="$SEED" RESULT_ROOT="$RESULT_ROOT" bash ./scripts/LLaVA/Eval/2_eval_textqa.sh GQA "${CKPT_ROOT}/GQA" 4 8
+GPUS="$GPUS" SEED="$SEED" RESULT_ROOT="$RESULT_ROOT" bash ./scripts/LLaVA/Eval/3_eval_ImageNet.sh GQA "${CKPT_ROOT}/GQA" 4 8
 
-GPUS="$GPUS" SEED="$SEED" RESULT_ROOT="$RESULT_ROOT" bash ./scripts/LLaVA/Eval/1_eval_sqa.sh VizWiz ./checkpoints/CoIN/VizWiz_lora 5 8
-GPUS="$GPUS" SEED="$SEED" RESULT_ROOT="$RESULT_ROOT" bash ./scripts/LLaVA/Eval/2_eval_textqa.sh VizWiz ./checkpoints/CoIN/VizWiz_lora 5 8
-GPUS="$GPUS" SEED="$SEED" RESULT_ROOT="$RESULT_ROOT" bash ./scripts/LLaVA/Eval/3_eval_ImageNet.sh VizWiz ./checkpoints/CoIN/VizWiz_lora 5 8
-GPUS="$GPUS" SEED="$SEED" RESULT_ROOT="$RESULT_ROOT" bash ./scripts/LLaVA/Eval/4_eval_gqa.sh VizWiz ./checkpoints/CoIN/VizWiz_lora 5 8
+GPUS="$GPUS" SEED="$SEED" RESULT_ROOT="$RESULT_ROOT" bash ./scripts/LLaVA/Eval/1_eval_sqa.sh VizWiz "${CKPT_ROOT}/VizWiz" 5 8
+GPUS="$GPUS" SEED="$SEED" RESULT_ROOT="$RESULT_ROOT" bash ./scripts/LLaVA/Eval/2_eval_textqa.sh VizWiz "${CKPT_ROOT}/VizWiz" 5 8
+GPUS="$GPUS" SEED="$SEED" RESULT_ROOT="$RESULT_ROOT" bash ./scripts/LLaVA/Eval/3_eval_ImageNet.sh VizWiz "${CKPT_ROOT}/VizWiz" 5 8
+GPUS="$GPUS" SEED="$SEED" RESULT_ROOT="$RESULT_ROOT" bash ./scripts/LLaVA/Eval/4_eval_gqa.sh VizWiz "${CKPT_ROOT}/VizWiz" 5 8
 
-GPUS="$GPUS" SEED="$SEED" RESULT_ROOT="$RESULT_ROOT" bash ./scripts/LLaVA/Eval/1_eval_sqa.sh Grounding ./checkpoints/CoIN/Grounding_lora 6 8
-GPUS="$GPUS" SEED="$SEED" RESULT_ROOT="$RESULT_ROOT" bash ./scripts/LLaVA/Eval/2_eval_textqa.sh Grounding ./checkpoints/CoIN/Grounding_lora 6 8
-GPUS="$GPUS" SEED="$SEED" RESULT_ROOT="$RESULT_ROOT" bash ./scripts/LLaVA/Eval/3_eval_ImageNet.sh Grounding ./checkpoints/CoIN/Grounding_lora 6 8
-GPUS="$GPUS" SEED="$SEED" RESULT_ROOT="$RESULT_ROOT" bash ./scripts/LLaVA/Eval/4_eval_gqa.sh Grounding ./checkpoints/CoIN/Grounding_lora 6 8
-GPUS="$GPUS" SEED="$SEED" RESULT_ROOT="$RESULT_ROOT" bash ./scripts/LLaVA/Eval/5_eval_vizwiz.sh Grounding ./checkpoints/CoIN/Grounding_lora 6 8
+GPUS="$GPUS" SEED="$SEED" RESULT_ROOT="$RESULT_ROOT" bash ./scripts/LLaVA/Eval/1_eval_sqa.sh Grounding "${CKPT_ROOT}/Grounding" 6 8
+GPUS="$GPUS" SEED="$SEED" RESULT_ROOT="$RESULT_ROOT" bash ./scripts/LLaVA/Eval/2_eval_textqa.sh Grounding "${CKPT_ROOT}/Grounding" 6 8
+GPUS="$GPUS" SEED="$SEED" RESULT_ROOT="$RESULT_ROOT" bash ./scripts/LLaVA/Eval/3_eval_ImageNet.sh Grounding "${CKPT_ROOT}/Grounding" 6 8
+GPUS="$GPUS" SEED="$SEED" RESULT_ROOT="$RESULT_ROOT" bash ./scripts/LLaVA/Eval/4_eval_gqa.sh Grounding "${CKPT_ROOT}/Grounding" 6 8
+GPUS="$GPUS" SEED="$SEED" RESULT_ROOT="$RESULT_ROOT" bash ./scripts/LLaVA/Eval/5_eval_vizwiz.sh Grounding "${CKPT_ROOT}/Grounding" 6 8
 
-GPUS="$GPUS" SEED="$SEED" RESULT_ROOT="$RESULT_ROOT" bash ./scripts/LLaVA/Eval/1_eval_sqa.sh VQAv2 ./checkpoints/CoIN/VQAv2_lora 7 8
-GPUS="$GPUS" SEED="$SEED" RESULT_ROOT="$RESULT_ROOT" bash ./scripts/LLaVA/Eval/2_eval_textqa.sh VQAv2 ./checkpoints/CoIN/VQAv2_lora 7 8
-GPUS="$GPUS" SEED="$SEED" RESULT_ROOT="$RESULT_ROOT" bash ./scripts/LLaVA/Eval/3_eval_ImageNet.sh VQAv2 ./checkpoints/CoIN/VQAv2_lora 7 8
-GPUS="$GPUS" SEED="$SEED" RESULT_ROOT="$RESULT_ROOT" bash ./scripts/LLaVA/Eval/4_eval_gqa.sh VQAv2 ./checkpoints/CoIN/VQAv2_lora 7 8
-GPUS="$GPUS" SEED="$SEED" RESULT_ROOT="$RESULT_ROOT" bash ./scripts/LLaVA/Eval/5_eval_vizwiz.sh VQAv2 ./checkpoints/CoIN/VQAv2_lora 7 8
-GPUS="$GPUS" SEED="$SEED" RESULT_ROOT="$RESULT_ROOT" bash ./scripts/LLaVA/Eval/6_eval_grounding.sh VQAv2 ./checkpoints/CoIN/VQAv2_lora 7 8
+GPUS="$GPUS" SEED="$SEED" RESULT_ROOT="$RESULT_ROOT" bash ./scripts/LLaVA/Eval/1_eval_sqa.sh VQAv2 "${CKPT_ROOT}/VQAv2" 7 8
+GPUS="$GPUS" SEED="$SEED" RESULT_ROOT="$RESULT_ROOT" bash ./scripts/LLaVA/Eval/2_eval_textqa.sh VQAv2 "${CKPT_ROOT}/VQAv2" 7 8
+GPUS="$GPUS" SEED="$SEED" RESULT_ROOT="$RESULT_ROOT" bash ./scripts/LLaVA/Eval/3_eval_ImageNet.sh VQAv2 "${CKPT_ROOT}/VQAv2" 7 8
+GPUS="$GPUS" SEED="$SEED" RESULT_ROOT="$RESULT_ROOT" bash ./scripts/LLaVA/Eval/4_eval_gqa.sh VQAv2 "${CKPT_ROOT}/VQAv2" 7 8
+GPUS="$GPUS" SEED="$SEED" RESULT_ROOT="$RESULT_ROOT" bash ./scripts/LLaVA/Eval/5_eval_vizwiz.sh VQAv2 "${CKPT_ROOT}/VQAv2" 7 8
+GPUS="$GPUS" SEED="$SEED" RESULT_ROOT="$RESULT_ROOT" bash ./scripts/LLaVA/Eval/6_eval_grounding.sh VQAv2 "${CKPT_ROOT}/VQAv2" 7 8
 
-GPUS="$GPUS" SEED="$SEED" RESULT_ROOT="$RESULT_ROOT" bash ./scripts/LLaVA/Eval/1_eval_sqa.sh OCRVQA ./checkpoints/CoIN/OCRVQA_lora 8 8
-GPUS="$GPUS" SEED="$SEED" RESULT_ROOT="$RESULT_ROOT" bash ./scripts/LLaVA/Eval/2_eval_textqa.sh OCRVQA ./checkpoints/CoIN/OCRVQA_lora 8 8
-GPUS="$GPUS" SEED="$SEED" RESULT_ROOT="$RESULT_ROOT" bash ./scripts/LLaVA/Eval/3_eval_ImageNet.sh OCRVQA ./checkpoints/CoIN/OCRVQA_lora 8 8
-GPUS="$GPUS" SEED="$SEED" RESULT_ROOT="$RESULT_ROOT" bash ./scripts/LLaVA/Eval/4_eval_gqa.sh OCRVQA ./checkpoints/CoIN/OCRVQA_lora 8 8
-GPUS="$GPUS" SEED="$SEED" RESULT_ROOT="$RESULT_ROOT" bash ./scripts/LLaVA/Eval/5_eval_vizwiz.sh OCRVQA ./checkpoints/CoIN/OCRVQA_lora 8 8
-GPUS="$GPUS" SEED="$SEED" RESULT_ROOT="$RESULT_ROOT" bash ./scripts/LLaVA/Eval/6_eval_grounding.sh OCRVQA ./checkpoints/CoIN/OCRVQA_lora 8 8
-GPUS="$GPUS" SEED="$SEED" RESULT_ROOT="$RESULT_ROOT" bash ./scripts/LLaVA/Eval/7_eval_vqav2.sh OCRVQA ./checkpoints/CoIN/OCRVQA_lora 8 8
+GPUS="$GPUS" SEED="$SEED" RESULT_ROOT="$RESULT_ROOT" bash ./scripts/LLaVA/Eval/1_eval_sqa.sh OCRVQA "${CKPT_ROOT}/OCRVQA" 8 8
+GPUS="$GPUS" SEED="$SEED" RESULT_ROOT="$RESULT_ROOT" bash ./scripts/LLaVA/Eval/2_eval_textqa.sh OCRVQA "${CKPT_ROOT}/OCRVQA" 8 8
+GPUS="$GPUS" SEED="$SEED" RESULT_ROOT="$RESULT_ROOT" bash ./scripts/LLaVA/Eval/3_eval_ImageNet.sh OCRVQA "${CKPT_ROOT}/OCRVQA" 8 8
+GPUS="$GPUS" SEED="$SEED" RESULT_ROOT="$RESULT_ROOT" bash ./scripts/LLaVA/Eval/4_eval_gqa.sh OCRVQA "${CKPT_ROOT}/OCRVQA" 8 8
+GPUS="$GPUS" SEED="$SEED" RESULT_ROOT="$RESULT_ROOT" bash ./scripts/LLaVA/Eval/5_eval_vizwiz.sh OCRVQA "${CKPT_ROOT}/OCRVQA" 8 8
+GPUS="$GPUS" SEED="$SEED" RESULT_ROOT="$RESULT_ROOT" bash ./scripts/LLaVA/Eval/6_eval_grounding.sh OCRVQA "${CKPT_ROOT}/OCRVQA" 8 8
+GPUS="$GPUS" SEED="$SEED" RESULT_ROOT="$RESULT_ROOT" bash ./scripts/LLaVA/Eval/7_eval_vqav2.sh OCRVQA "${CKPT_ROOT}/OCRVQA" 8 8
