@@ -15,6 +15,8 @@ from ETrain.Models.LLaVA import *
 from PIL import Image
 import math
 
+from ETrain.Eval.LLaVA.CoIN.image_loader import ImagePrefetcher
+
 
 def split_list(lst, n):
     """Split a list into n (roughly) equal-sized chunks"""
@@ -41,9 +43,17 @@ def eval_model(args):
     answers_file = os.path.expanduser(args.answers_file)
     os.makedirs(os.path.dirname(answers_file), exist_ok=True)
     ans_file = open(answers_file, "w")
-    count = 0 
-    for line in tqdm(questions):
-        count += 1
+    prefetcher = ImagePrefetcher(
+        args.image_folder,
+        image_processor,
+        cache_size=args.prefetch_cache_size,
+        num_workers=args.prefetch_workers,
+    )
+    image_files = [q["image"] for q in questions[:args.prefetch_window] if "image" in q]
+    if image_files:
+        prefetcher.prefetch(image_files)
+
+    for i, line in enumerate(tqdm(questions)):
         idx = line["question_id"]
         image_file = line["image"]
         qs = line["text"]
@@ -60,8 +70,10 @@ def eval_model(args):
 
         input_ids = tokenizer_image_token(prompt, tokenizer, IMAGE_TOKEN_INDEX, return_tensors='pt').unsqueeze(0).cuda()
 
-        image = Image.open(os.path.join(args.image_folder, image_file))
-        image_tensor = image_processor.preprocess(image, return_tensors='pt')['pixel_values'][0]
+        image_tensor = prefetcher.get(image_file)
+        next_idx = i + args.prefetch_window
+        if next_idx < len(questions) and "image" in questions[next_idx]:
+            prefetcher.prefetch([questions[next_idx]["image"]])
 
         stop_str = conv.sep if conv.sep_style != SeparatorStyle.TWO else conv.sep2
         keywords = [stop_str]
@@ -96,8 +108,10 @@ def eval_model(args):
                                    "answer_id": ans_id,
                                    "model_id": model_name,
                                    "metadata": {}}) + "\n")
-        ans_file.flush()
+        if (i + 1) % args.flush_interval == 0:
+            ans_file.flush()
     ans_file.close()
+    prefetcher.close()
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
@@ -112,6 +126,10 @@ if __name__ == "__main__":
     parser.add_argument("--temperature", type=float, default=0)
     parser.add_argument("--top_p", type=float, default=None)
     parser.add_argument("--num_beams", type=int, default=1)
+    parser.add_argument("--prefetch-workers", type=int, default=16)
+    parser.add_argument("--prefetch-window", type=int, default=64)
+    parser.add_argument("--prefetch-cache-size", type=int, default=128)
+    parser.add_argument("--flush-interval", type=int, default=32)
     
     args = parser.parse_args()
 

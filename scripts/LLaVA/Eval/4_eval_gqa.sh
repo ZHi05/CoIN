@@ -13,6 +13,9 @@ NUM_TASKS=$4
 GPUS=${GPUS:-${CUDA_VISIBLE_DEVICES:-0}}
 SEED=${SEED:-42}
 RESULT_ROOT=${RESULT_ROOT:-./results/CoIN}
+PROCS_PER_GPU=${PROCS_PER_GPU:-1}
+EVAL_NUM_WORKERS=${EVAL_NUM_WORKERS:-32}
+EVAL_PREFETCH_FACTOR=${EVAL_PREFETCH_FACTOR:-4}
 export PYTHONHASHSEED=${SEED}
 export CUBLAS_WORKSPACE_CONFIG=${CUBLAS_WORKSPACE_CONFIG:-:4096:8}
 export TOKENIZERS_PARALLELISM=${TOKENIZERS_PARALLELISM:-false}
@@ -35,11 +38,12 @@ OLD_IFS=$IFS
 IFS=','
 set -- $GPUS
 IFS=$OLD_IFS
-CHUNKS=$#
-if [ "$CHUNKS" -lt 1 ]; then
+GPU_COUNT=$#
+if [ "$GPU_COUNT" -lt 1 ]; then
     echo "GPUS 参数无效: $GPUS"
     exit 1
 fi
+CHUNKS=$((GPU_COUNT * PROCS_PER_GPU))
 
 has_chunks() {
     set -- "$RESULT_DIR/$STAGE"/*_*.jsonl
@@ -75,17 +79,23 @@ run_inference() {
     IFS=$OLD_IFS
     IDX=0
     for GPU_ID in "$@"; do
-        CUDA_VISIBLE_DEVICES="$GPU_ID" python -m ETrain.Eval.LLaVA.CoIN.model_gqa \
-            --model-path "$MODEL_PATH" \
-            $MODEL_BASE_ARGS \
-            --question-file ./instructions/GQA/test.json \
-            --image-folder ./datasets \
-            --answers-file "$RESULT_DIR/$STAGE/${CHUNKS}_${IDX}.jsonl" \
-            --num-chunks "$CHUNKS" \
-            --chunk-idx "$IDX" \
-            --temperature 0 \
-            --conv-mode vicuna_v1 &
-        IDX=$((IDX + 1))
+        PROC_IDX=0
+        while [ "$PROC_IDX" -lt "$PROCS_PER_GPU" ]; do
+            CUDA_VISIBLE_DEVICES="$GPU_ID" python -m ETrain.Eval.LLaVA.CoIN.model_gqa \
+                --model-path "$MODEL_PATH" \
+                $MODEL_BASE_ARGS \
+                --question-file ./instructions/GQA/test.json \
+                --image-folder ./datasets \
+                --answers-file "$RESULT_DIR/$STAGE/${CHUNKS}_${IDX}.jsonl" \
+                --num-chunks "$CHUNKS" \
+                --chunk-idx "$IDX" \
+                --temperature 0 \
+                --conv-mode vicuna_v1 \
+                --eval-num-workers "$EVAL_NUM_WORKERS" \
+                --prefetch-factor "$EVAL_PREFETCH_FACTOR" &
+            IDX=$((IDX + 1))
+            PROC_IDX=$((PROC_IDX + 1))
+        done
     done
     wait
 }

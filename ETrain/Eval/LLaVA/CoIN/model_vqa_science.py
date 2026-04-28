@@ -14,6 +14,8 @@ from ETrain.utils.LLaVA.mm_utils import tokenizer_image_token, get_model_name_fr
 from PIL import Image
 import math
 
+from ETrain.Eval.LLaVA.CoIN.image_loader import ImagePrefetcher
+
 
 def split_list(lst, n):
     """Split a list into n (roughly) equal-sized chunks"""
@@ -38,6 +40,16 @@ def eval_model(args):
     answers_file = os.path.expanduser(args.answers_file)
     os.makedirs(os.path.dirname(answers_file), exist_ok=True)
     ans_file = open(answers_file, "w")
+    prefetcher = ImagePrefetcher(
+        args.image_folder,
+        image_processor,
+        cache_size=args.prefetch_cache_size,
+        num_workers=args.prefetch_workers,
+    )
+    image_files = [q["image"] for q in questions[:args.prefetch_window] if "image" in q]
+    if image_files:
+        prefetcher.prefetch(image_files)
+
     for i, line in enumerate(tqdm(questions)):
         idx = line["question_id"]
         question = line['text']
@@ -46,8 +58,10 @@ def eval_model(args):
 
         if 'image' in line.keys():
             image_file = line["image"]
-            image = Image.open(os.path.join(args.image_folder, image_file))
-            image_tensor = image_processor.preprocess(image, return_tensors='pt')['pixel_values'][0]
+            image_tensor = prefetcher.get(image_file)
+            next_idx = i + args.prefetch_window
+            if next_idx < len(questions) and "image" in questions[next_idx]:
+                prefetcher.prefetch([questions[next_idx]["image"]])
             images = image_tensor.unsqueeze(0).half().cuda()
             if getattr(model.config, 'mm_use_im_start_end', False):
                 qs = DEFAULT_IM_START_TOKEN + DEFAULT_IMAGE_TOKEN + DEFAULT_IM_END_TOKEN + '\n' + qs
@@ -126,8 +140,10 @@ def eval_model(args):
                                    "answer_id": ans_id,
                                    "model_id": model_name,
                                    "metadata": {}}) + "\n")
-        ans_file.flush()
+        if (i + 1) % args.flush_interval == 0:
+            ans_file.flush()
     ans_file.close()
+    prefetcher.close()
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
@@ -142,6 +158,10 @@ if __name__ == "__main__":
     parser.add_argument("--temperature", type=float, default=0.2)
     parser.add_argument("--answer-prompter", action="store_true")
     parser.add_argument("--single-pred-prompt", action="store_true")
+    parser.add_argument("--prefetch-workers", type=int, default=32)
+    parser.add_argument("--prefetch-window", type=int, default=64)
+    parser.add_argument("--prefetch-cache-size", type=int, default=128)
+    parser.add_argument("--flush-interval", type=int, default=32)
     args = parser.parse_args()
 
     eval_model(args)
