@@ -6,7 +6,7 @@ def parse_args():
     parser.add_argument('--results', type=str, default="./results/LLaVA/CLIT_normaltrain_testslim/Grounding/Zero_shot/merge.jsonl")
     parser.add_argument('--questions', type=str, default='./playground/Instructions_Type1/Grounding/test.json')
     parser.add_argument('--rule', default='./ETrain/Eval/LLaVA/CoIN/rule.json')
-    parser.add_argument('--rule_temp', default='CoIN_Grounding')
+    parser.add_argument('--rule_temp', default='CoIN')
     return parser.parse_args()
 
 if __name__ == '__main__':
@@ -37,7 +37,10 @@ if __name__ == '__main__':
         else:
             question_label = question['text']
             answer = ans['text']
-            groundtruth = question['answer_bbox']
+            if 'answer_bbox' in question:
+                groundtruth = question['answer_bbox']
+            else:
+                groundtruth = question.get('answer', '')
 
         system_dict = {"role": "system",
                     "content": "You are a helpful and precise assistant for checking the quality of the answer.",}

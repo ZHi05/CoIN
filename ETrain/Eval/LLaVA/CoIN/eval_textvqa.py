@@ -8,8 +8,8 @@ from ETrain.Eval.LLaVA.CoIN.m4c_evaluator import TextVQAAccuracyEvaluator
 
 def get_args():
     parser = argparse.ArgumentParser()
-    parser.add_argument('--annotation-file', type=str, default='./cl_dataset/TextVQA/TextVQA_0.5.1_val.json')
-    parser.add_argument('--result-file', type=str, default='./results/CoIN/MiniGPTv2/TextVQA/Zero_Shot/merge.jsonl')
+    parser.add_argument('--annotation-file', type=str, default='./LLaVA/cl_dataset/TextVQA/TextVQA_0.5.1_val.json')
+    parser.add_argument('--result-file', type=str, default='./LLaVA/results/Instructions/TextVQA/Zero_shot/merge.jsonl')
     parser.add_argument('--output-dir', type=str)
     return parser.parse_args()
 
@@ -34,12 +34,12 @@ def prompt_processor(prompt):
 def eval_single(annotation_file, result_file):
     experiment_name = os.path.splitext(os.path.basename(result_file))[0]
     annotations = json.load(open(annotation_file))['data']
-    annotations = {str(annotation['question_id']): annotation for annotation in annotations}
+    annotations = {annotation['question_id']: annotation for annotation in annotations}
     results = [json.loads(line) for line in open(result_file)]
 
     pred_list = []
     for result in results:
-        annotation = annotations[str(result['question_id'])]
+        annotation = annotations[result['question_id']]
         pred_list.append({
             "pred_answer": result['text'],
             "gt_answers": annotation['answers'],
@@ -48,7 +48,6 @@ def eval_single(annotation_file, result_file):
     evaluator = TextVQAAccuracyEvaluator()
     print('Samples: {}\nAccuracy: {:.2f}%\n'.format(len(pred_list), 100. * evaluator.eval_pred_list(pred_list)))
 
-    #将结果写入文件
     if args.output_dir is not None:
         output_file = os.path.join(args.output_dir, 'Result.text')
         with open(output_file, 'w') as f:

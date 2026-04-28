@@ -7,10 +7,10 @@ import random
 
 def get_args():
     parser = argparse.ArgumentParser()
-    parser.add_argument('--base-dir', type=str, default = './cl_dataset/ScienceQA')
-    parser.add_argument('--result-file', type=str, default='./results/CoIN/Qwen/ScienceQA/Finetune/merge.jsonl')
-    parser.add_argument('--output-file', type=str, default= './results/CoIN/Qwen/ScienceQA/Finetune/output.jsonl')
-    parser.add_argument('--output-result', type=str, default= './results/CoIN/Qwen/ScienceQA/Finetune/output_result.jsonl')
+    parser.add_argument('--base-dir', type=str)
+    parser.add_argument('--result-file', type=str)
+    parser.add_argument('--output-file', type=str)
+    parser.add_argument('--output-result', type=str)
     parser.add_argument('--split', type=str, default='test')
     parser.add_argument('--options', type=list, default=["A", "B", "C", "D", "E"])
     return parser.parse_args()
@@ -98,12 +98,24 @@ if __name__ == "__main__":
     total = len(results['correct']) + len(results['incorrect'])
 
     ###### IMG ######
-    # multimodal_correct = len([x for x in results['correct'] if x['is_multimodal']])
-    # multimodal_incorrect = len([x for x in results['incorrect'] if x['is_multimodal']])
-    # multimodal_total = multimodal_correct + multimodal_incorrect
+    multimodal_correct = len([x for x in results['correct'] if x['is_multimodal']])
+    multimodal_incorrect = len([x for x in results['incorrect'] if x['is_multimodal']])
+    multimodal_total = multimodal_correct + multimodal_incorrect
     ###### IMG ######
 
-    print(f'Total: {total}, Correct: {correct}, Accuracy: {correct / total * 100:.2f}%')
+    if total == 0:
+        print("Total: 0, no valid predictions were produced.")
+        sqa_results['acc'] = 0.0
+        sqa_results['correct'] = 0
+        sqa_results['count'] = 0
+        with open(args.output_file, 'w') as f:
+            json.dump(results, f, indent=2)
+        with open(args.output_result, 'w') as f:
+            json.dump(sqa_results, f, indent=2)
+        raise SystemExit(1)
+
+    img_acc = (multimodal_correct / multimodal_total * 100) if multimodal_total > 0 else 0.0
+    print(f'Total: {total}, Correct: {correct}, Accuracy: {correct / total * 100:.2f}%, IMG-Accuracy: {img_acc:.2f}%')
 
     sqa_results['acc'] = correct / total * 100
     sqa_results['correct'] = correct
