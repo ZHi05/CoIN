@@ -16,6 +16,15 @@ from PIL import Image
 import math
 
 
+def normalize_image_path(image_file):
+    image_file = image_file.replace("./", "")
+    while ".jpg.jpg" in image_file:
+        image_file = image_file.replace(".jpg.jpg", ".jpg")
+    while ".png.png" in image_file:
+        image_file = image_file.replace(".png.png", ".png")
+    return image_file
+
+
 def split_list(lst, n):
     """Split a list into n (roughly) equal-sized chunks"""
     chunk_size = math.ceil(len(lst) / n)  # integer division
@@ -38,7 +47,7 @@ class CustomDataset(Dataset):
 
     def __getitem__(self, index):
         line = self.questions[index]
-        image_file = line["image"]
+        image_file = normalize_image_path(line["image"])
         qs = line["text"]
         if self.model_config.mm_use_im_start_end:
             qs = DEFAULT_IM_START_TOKEN + DEFAULT_IMAGE_TOKEN + DEFAULT_IM_END_TOKEN + '\n' + qs
